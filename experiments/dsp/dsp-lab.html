@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Audiology · DSP 실습실</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#1d2935;font:16px/1.55 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:30px 24px 48px}header{margin-bottom:25px}h1{font-size:32px;letter-spacing:-1px;margin:0 0 6px}h2{font-size:22px;letter-spacing:-.5px;margin:0 0 12px}p{margin:8px 0;color:#52616f}section{background:white;border:1px solid #dfe5eb;border-radius:14px;padding:24px;margin:20px 0}.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:20px;margin:18px 0}label{display:block;font-size:14px;font-weight:650}output{float:right;color:#1265aa;font-variant-numeric:tabular-nums}input[type=range]{display:block;width:100%;accent-color:#1265aa;margin-top:9px}select,button{font:inherit;padding:7px 11px;background:white;color:#243746;border:1px solid #ccd6df;border-radius:7px}button{cursor:pointer;font-size:14px}button:hover{border-color:#1265aa;background:#edf5ff}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #94bfea}.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.readout{background:#eef4f9;border-radius:8px;padding:11px 14px;font-variant-numeric:tabular-nums;font-weight:600}.chart{width:100%;height:auto;display:block;margin-top:14px;aspect-ratio:2.4/1}.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:#465563;align-items:center}.legend i{display:inline-block;width:22px;height:3px;vertical-align:middle;margin-right:6px;background:var(--c)}.legend .dashed{background:repeating-linear-gradient(to right,var(--c) 0 6px,transparent 6px 9px)}.question{border-left:3px solid #1265aa;padding-left:12px;margin:18px 0 0}.small{font-size:13px}footer{font-size:13px;color:#52616f}@media(max-width:600px){main{padding:18px 10px}section{padding:16px}.controls{gap:12px}.chart{aspect-ratio:1.45/1}h1{font-size:25px}}
+</style></head><body><main><header><h1>DSP 실습실</h1><p>표본화와 필터 차수를 직접 바꾸며 파형과 감쇠를 비교한다.</p></header>
+<section><h2>표본화와 앨리어싱</h2><p>입력 순음을 고정하고 표본화 주파수를 바꿔 보자. 안티앨리어싱 필터가 없는 이상적 표본화다.</p><div class="presets"><button data-fs="2000">2,000 Hz · 충분</button><button data-fs="1400">1,400 Hz · 경계</button><button data-fs="1000">1,000 Hz · 앨리어싱</button></div><div class="controls"><label for="tone">입력 주파수 <output id="toneVal"></output><input id="tone" type="range" min="100" max="2800" step="100" value="700"></label><label for="sample">Sampling Rate <output id="sampleVal"></output><input id="sample" type="range" min="500" max="6000" step="100" value="2000"></label><label for="phase">초기 위상<select id="phase"><option value="0">0° 코사인</option><option value="-1.5707963267948966">0° 사인</option></select></label></div><div class="readout" id="sampleStatus" aria-live="polite"></div><canvas id="wave" class="chart" role="img" aria-label="원본 순음, 표본 및 등가 저주파의 시간 영역 그래프"></canvas><div class="legend"><span><i style="--c:#2463b6"></i>원본</span><span><i style="--c:#d66a24" class="dashed"></i>동일 표본열의 대역 내 파형</span><span><i style="--c:#172f46"></i>표본값</span></div><p class="question">복습: 700 Hz를 1,000 Hz로 표본화하면 왜 300 Hz가 관찰될까? 1,400 Hz에서 코사인과 사인을 바꾸면?</p></section>
+<section><h2>Butterworth 저역통과 필터</h2><p>같은 차단 주파수에서 차수를 바꾸면 통과대역과 제거대역이 어떻게 달라질까?</p><div class="controls"><label for="cutoff">Cutoff <output id="cutoffVal"></output><input id="cutoff" type="range" min="2000" max="12000" step="200" value="10000"></label><label for="orderA">필터 A 차수 <output id="orderAVal"></output><input id="orderA" type="range" min="1" max="16" value="4"></label><label for="orderB">필터 B 차수 <output id="orderBVal"></output><input id="orderB" type="range" min="1" max="16" value="8"></label><label for="rate">Sampling Rate <output id="rateVal"></output><input id="rate" type="range" min="16000" max="32000" step="2000" value="24000"></label></div><div class="readout" id="filterStatus" aria-live="polite"></div><canvas id="filter" class="chart" role="img" aria-label="두 Butterworth 필터의 이득과 나이퀴스트 주파수 비교"></canvas><div class="legend"><span><i style="--c:#2463b6"></i>필터 A</span><span><i style="--c:#d66a24"></i>필터 B</span><span><i style="--c:#59616a" class="dashed"></i>Cutoff</span><span><i style="--c:#aa4040" class="dashed"></i>Nyquist</span></div><p class="question">복습: 두 곡선은 왜 차단 주파수에서 항상 −3.01 dB로 만날까? 차수를 높일수록 어떤 비용이 생길까?</p><p class="small">아날로그 Butterworth 응답식 G(f) = −10 log₁₀(1+(f/fc)^(2n))을 계산한다. 이득 0 dB 기준; 실제 디지털 필터 및 보청기 측정값과 다를 수 있다.</p></section>
+<footer>학습용 오프라인 실습 · 외부 라이브러리 및 오디오 출력 없음 · 2026-12-21 재구성</footer></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), num=id=>Number($(id).value), fmt=n=>n.toLocaleString('ko-KR'), blue='#2463b6', orange='#d66a24';
+function setup(id,xmax,ymin,ymax,xticks,yticks,xlabel,ylabel){
+ const el=$(id), w=el.clientWidth, h=el.clientHeight, d=window.devicePixelRatio||1; el.width=Math.round(w*d);el.height=Math.round(h*d);
+ const c=el.getContext('2d');c.scale(d,d);
+ const l=58,r=w-16,t=16,b=h-48,X=x=>l+(r-l)*x/xmax,Y=y=>b-(b-t)*(y-ymin)/(ymax-ymin);
+ c.fillStyle='#fff';c.fillRect(0,0,w,h);c.font='12px system-ui';c.textAlign='center';c.textBaseline='top';
+ c.strokeStyle='#e2e7ec';c.lineWidth=1;for(const v of xticks){c.beginPath();c.moveTo(X(v),t);c.lineTo(X(v),b);c.stroke();c.fillStyle='#52616f';c.fillText(v,X(v),b+7)}
+ c.textAlign='right';c.textBaseline='middle';for(const v of yticks){c.beginPath();c.moveTo(l,Y(v));c.lineTo(r,Y(v));c.stroke();c.fillStyle='#52616f';c.fillText(v,l-8,Y(v))}
+ c.strokeStyle='#748292';c.strokeRect(l,t,r-l,b-t);c.fillStyle='#465563';c.textAlign='center';c.textBaseline='bottom';c.fillText(xlabel,(l+r)/2,h-2);c.save();c.translate(12,(t+b)/2);c.rotate(-Math.PI/2);c.fillText(ylabel,0,0);c.restore();
+ const line=(fn,color,dash=[],width=2.3)=>{c.save();c.beginPath();c.rect(l,t,r-l,b-t);c.clip();c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dash);c.beginPath();for(let i=0;i<=900;i++){const x=xmax*i/900; i?c.lineTo(X(x),Y(fn(x))):c.moveTo(X(x),Y(fn(x)))}c.stroke();c.restore()};
+ const vertical=(v,color)=>{if(v<0||v>xmax)return;c.save();c.setLineDash([5,5]);c.strokeStyle=color;c.beginPath();c.moveTo(X(v),t);c.lineTo(X(v),b);c.stroke();c.restore()};
+ return {c,X,Y,line,vertical};
+}
+const gain=(f,fc,n)=>-10*Math.log10(1+Math.pow(f/fc,2*n));
+const signedAlias=(f,fs)=>f-fs*Math.floor(f/fs+0.5);
+function sampling(){
+ const f=num('tone'),fs=num('sample'),phase=num('phase'),a=signedAlias(f,fs),boundary=Math.abs(Math.abs(a)-fs/2)<1e-7,zero=(boundary||a===0)&&Math.abs(Math.cos(phase))<1e-8;
+ $('toneVal').textContent=fmt(f)+' Hz';$('sampleVal').textContent=fmt(fs)+' Hz';
+ $('sampleStatus').textContent='Nyquist '+fmt(fs/2)+' Hz · '+(zero?'모든 표본이 0 — 관찰 피크 없음':(f===fs/2?'Nyquist 경계':f>fs/2?'Aliasing':'원본과 일치')+' · '+fmt(Math.abs(a))+' Hz'+(boundary?' (경계)':''));
+ const g=setup('wave',6,-1.2,1.2,[0,1,2,3,4,5,6],[-1,-.5,0,.5,1],'시간 (ms)','진폭');
+ g.line(t=>Math.cos(2*Math.PI*f*t/1000+phase),blue);if(f>=fs/2)g.line(t=>Math.cos(2*Math.PI*a*t/1000+phase),orange,[6,5]);
+ for(let k=0;k<=Math.floor(fs*.006);k++){let t=1000*k/fs,y=Math.cos(2*Math.PI*f*k/fs+phase);g.c.strokeStyle='#172f4680';g.c.beginPath();g.c.moveTo(g.X(t),g.Y(0));g.c.lineTo(g.X(t),g.Y(y));g.c.stroke();g.c.fillStyle='#172f46';g.c.beginPath();g.c.arc(g.X(t),g.Y(y),3.4,0,Math.PI*2);g.c.fill()}
+}
+function filters(){
+ const fc=num('cutoff')/1000,n1=num('orderA'),n2=num('orderB'),fs=num('rate')/1000,ny=fs/2;
+ for(const [id,val] of [['cutoffVal',fc+' kHz'],['orderAVal',n1],['orderBVal',n2],['rateVal',fs+' kHz']])$(id).textContent=val;
+ $('filterStatus').textContent='Cutoff 공통 −3.01 dB · Nyquist '+ny+' kHz: A '+gain(ny,fc,n1).toFixed(2)+' dB / B '+gain(ny,fc,n2).toFixed(2)+' dB'+(fc>=ny?' · 차단 주파수가 Nyquist 이상: 전이 여유 없음':'');
+ const g=setup('filter',20,-80,0,[0,4,8,12,16,20],[-80,-60,-40,-20,0],'주파수 (kHz)','이득 (dB)');
+ g.vertical(fc,'#59616a');g.vertical(ny,'#aa4040');g.line(f=>gain(f,fc,n1),blue);g.line(f=>gain(f,fc,n2),orange);g.c.fillStyle='#26323d';g.c.beginPath();g.c.arc(g.X(fc),g.Y(gain(fc,fc,n1)),4,0,Math.PI*2);g.c.fill();
+}
+document.querySelectorAll('[data-fs]').forEach(b=>b.addEventListener('click',()=>{$('tone').value=700;$('sample').value=b.dataset.fs;sampling()}));
+['tone','sample','phase'].forEach(id=>$(id).addEventListener('input',sampling));
+['cutoff','orderA','orderB','rate'].forEach(id=>$(id).addEventListener('input',filters));
+function draw(){sampling();filters()}window.addEventListener('resize',draw);draw();
+</script></body></html>
